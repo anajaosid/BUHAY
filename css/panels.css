@@ -1,6 +1,15 @@
 /* Menus, ledger, smartphone and Miguel's desk */
 #overlay {
   z-index: 5;
+  /* Child order decides stacking: the newest dialog is appended last, so it is
+     always the one on top. The backdrop sits underneath its own dialog only. */
+}
+#overlay > .shade {
+  z-index: 0;
+}
+#overlay > .panel,
+#overlay > .smartphone {
+  z-index: 1;
 }
 .shade {
   position: absolute;

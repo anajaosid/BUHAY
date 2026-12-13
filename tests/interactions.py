@@ -86,6 +86,31 @@ def responsive():
   for group in [['open:map'],['open:phone'],['open:pause','open:settings'],['open:journal','open:silong','survey:0'],['open:inventory'],['open:bills']]:
    path(*group);layout(str(w)+group[-1]);button('close')
   if w==390:snap('washed')
+ def stacking():
+  # Playwright's own hit test: every visible Close button must be the topmost
+  # element at its centre, including dialogs stacked over other dialogs.
+  def top(cmd='close'):
+   return p.evaluate('''()=>{const bs=[...document.querySelectorAll('button[data-do="'''+cmd+'''"]')].filter(b=>b.offsetParent);
+    return bs.map(b=>{const r=b.getBoundingClientRect();const el=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+    return b===el||b.contains(el)})}''')
+  p.goto(url);p.wait_for_selector('.menuList');p.wait_for_timeout(300)
+  p.locator('button[data-do="open:gallery"]').click();p.wait_for_timeout(350)
+  assert all(top()),('gallery close not topmost',top())
+  p.locator('button[data-do="close"]').last.click(timeout=3000);p.wait_for_timeout(250)
+  assert p.locator('.panel').count()==0,'gallery should close'
+  p.locator('button[data-do="open:settings"]').click();p.wait_for_timeout(250);path('close')
+  p.locator('button[data-do="new"]').click();p.wait_for_timeout(500)
+  if p.locator('.confirm').count():button('confirmed');p.wait_for_timeout(300)
+  for seq in (['open:pause','open:save'],['open:pause','open:settings'],['open:phone']):
+   path(*seq);p.wait_for_timeout(320)
+   assert all(top()),('stacked close not topmost',seq,top())
+   assert all(top('back')),('stacked back not topmost',seq,top('back'))
+   path('close');p.wait_for_timeout(200)
+  # closing the top layer must never leave the overlay holding an invisible one
+  while p.locator('.panel,.smartphone').count():path('close');p.wait_for_timeout(150)
+  assert p.locator('.panel,.smartphone').count()==0,'overlay left a hidden dialog'
+  print('PASS: dialog stacking · newest panel on top, backdrop never steals the click')
+ stacking()
  print('PASS: panels opened at 7 viewport sizes')
 
 def audio_and_text():

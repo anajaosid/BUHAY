@@ -455,10 +455,11 @@ export class Stage {
           : p.x < s.x
             ? 1
             : -1;
-      // A character alone in a room always faces right so dialogue close-ups
-      // read correctly. While you are actually walking, keep his facing: forcing
-      // him right made him moonwalk when you held left.
-      if (cast.length === 1 && !(me && this.walking)) f = 1;
+      // A character alone in a staged close-up always faces right so the shot
+      // reads correctly. While roaming he keeps whichever way he last walked:
+      // forcing him right also froze his facing mid-stride (a moonwalk) and made
+      // him snap back the instant you let go of the key.
+      if (cast.length === 1 && wrap) f = 1;
       const blink =
         (!k && (t + actors.indexOf(p.who) * 0.73) % 4.47 > 4.31) || p.sleep;
       const idx = actors.indexOf(p.who);

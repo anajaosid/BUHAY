@@ -644,5 +644,9 @@ export function panel(a, entry) {
     default:
       if (!body) throw Error("Unknown panel " + id);
   }
-  return `<div class="shade" data-do="back"></div><section role="dialog" aria-modal="true" aria-label="${esc(title)}" class="panel ${id} ${["map", "puzzle", "survey", "album"].includes(id) ? "widepanel" : ""}"><header>${a.stack.length > 1 ? ib("back", "arrow", "Back", "plain return") : icon({ settings: "gear", map: "map", journal: "book", awards: "cup", chapters: "book", save: "save", load: "load", pause: "pause", gallery: "photo", bills: "wallet", inventory: "bag" }[id] || "sparkle")}<h2>${title}</h2>${["puzzle", "survey"].includes(id) ? ib("zoom", a.boardZoom ? "exit" : "full", a.boardZoom ? "Fit board" : "Enlarge board", "plain") : ""}${ib("close", "close", "Close", "plain")}</header><div class="content scroll">${body}</div></section>`;
+  // The backdrop only carries a command while it is the only thing in the
+  // overlay: a dialog stacked on top of another dialog must not send clicks on
+  // the empty area around it to "back", which closed the wrong layer.
+  const dim = a.stack.length > 1 ? '<div class="shade"></div>' : '<div class="shade" data-do="back"></div>';
+  return dim + `<section role="dialog" aria-modal="true" aria-label="${esc(title)}" class="panel ${id} ${["map", "puzzle", "survey", "album"].includes(id) ? "widepanel" : ""}"><header>${a.stack.length > 1 ? ib("back", "arrow", "Back", "plain return") : icon({ settings: "gear", map: "map", journal: "book", awards: "cup", chapters: "book", save: "save", load: "load", pause: "pause", gallery: "photo", bills: "wallet", inventory: "bag" }[id] || "sparkle")}<h2>${title}</h2>${["puzzle", "survey"].includes(id) ? ib("zoom", a.boardZoom ? "exit" : "full", a.boardZoom ? "Fit board" : "Enlarge board", "plain") : ""}${ib("close", "close", "Close", "plain")}</header><div class="content scroll">${body}</div></section>`;
 }
