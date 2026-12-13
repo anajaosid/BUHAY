@@ -1,4 +1,4 @@
-const CACHE='buhay-6834bfc5ca2ffd';
+const CACHE='buhay-c546b8fda04620';
 const FILES=[
  "./index.html",
  "./manifest.json",
